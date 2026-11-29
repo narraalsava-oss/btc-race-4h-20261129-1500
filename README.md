@@ -1,6 +1,10 @@
 # BTC Scalp Bot — core trend + small dip filler
 
-A trading bot for the make.fun BTC scalp race (`btc-race-4h-20261129-1500`).
+[![make.fun · btc-race-4h-20261129-1500](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![rank](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![reward](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/reward.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+
+A trading bot for the [make.fun BTC scalp race](https://make.fun/bounty/btc-race-4h-20261129-1500) (`btc-race-4h-20261129-1500`).
 It trades cbBTC/USDC on 1-minute bars, long only, starting from 1,000 USDC.
 
 ## Strategy
