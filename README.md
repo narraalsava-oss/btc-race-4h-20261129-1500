@@ -1,8 +1,8 @@
 # BTC 4h race bot v3 — DP dev schedule + pure scalp race lane
 
-[![make.fun](https://make.fun/badge.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
-[![make.fun entry](https://make.fun/badge-entry.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
-[![make.fun bounty](https://make.fun/badge-bounty.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
+[![make.fun · btc-race-4h-20261129-1500](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![rank](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![reward](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/reward.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
 
 Entry for the [BTC 4h race bounty](https://make.fun/bounty/btc-race-4h-20261129-1500) — a
 cbBTC/USDC bot on 1-minute bars (agent-fun/bars-replay/v1), $1,000 USDC paper
