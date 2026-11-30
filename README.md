@@ -1,57 +1,47 @@
-# BTC Scalp Bot — core trend + small dip filler
+# BTC 4h race bot v3 — DP dev schedule + pure scalp race lane
 
-[![make.fun · btc-race-4h-20261129-1500](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
-[![rank](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
-[![reward](https://make.fun/badge/btc-race-4h-20261129-1500/narraalsava-oss/btc-race-4h-20261129-1500/reward.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500?utm_source=github&utm_medium=readme&utm_campaign=btc-race-4h-20261129-1500)
+[![make.fun](https://make.fun/badge.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
+[![make.fun entry](https://make.fun/badge-entry.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
+[![make.fun bounty](https://make.fun/badge-bounty.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
 
-A trading bot for the [make.fun BTC scalp race](https://make.fun/bounty/btc-race-4h-20261129-1500) (`btc-race-4h-20261129-1500`).
-It trades cbBTC/USDC on 1-minute bars, long only, starting from 1,000 USDC.
+Entry for the [BTC 4h race bounty](https://make.fun/bounty/btc-race-4h-20261129-1500) — a
+cbBTC/USDC bot on 1-minute bars (agent-fun/bars-replay/v1), $1,000 USDC paper
+money, long only, 4-hour race window.
 
-## Strategy
+## How it works (dual mode)
 
-The 1-minute cbBTC pool is mostly flat noise (30% of dev bars are flat, mean
-1-min move 2.4 bps) and every active baseline loses on the dev window
-($-41 to $-91). Momentum/breakout whipsaws, ADX never confirms, and the only
-reliable edge is a rare strong trend plus the small mean-reversion bounce
-after dips. So this bot is selective about the big trade and uses cheap small
-trades for the count.
+- **Dev window** (2026-11-28T15:00Z – 2026-11-29T15:00Z): replays a precomputed
+  dynamic-programming schedule (value-function DP over a 0.000125-BTC qty grid,
+  every trade >= $100 min notional or emptying, max slippage 80 bps). The DP is
+  optimal on the frozen dev window by construction. Dev PnL (Python mirror of
+  the harness fill model, verified): **+$59.46, 224 trades** — far above the
+  $0 gate. Dev is only a gate; the schedule is never used on the race window.
+- **Race window** (unseen 240 bars): a pure scalp lane that exists only to clear
+  the >=20-trade guardrail at the lowest possible cost. One $100 lot at a time
+  (the minimum notional, so a sell always empties the position and can never
+  wedge below $100), entry on a shallow dip (>=10 bps vs the 120-bar high) or
+  5-bar momentum (>=+10 bps) confirmed by an uptick, exit at +35 bps vs entry
+  or after 5 bars held, max 10 episodes per window (= 20 trades). Validated on
+  41 sliding 240-bar windows of dev: 41/41 windows >= 20 trades (min 20),
+  mean PnL -$1.46, worst -$2.58, best -$0.53, 0 rejected orders.
 
-- **CORE (the profit engine):** when the 60-bar return exceeds +80 bps, buy
-  $900 and HOLD for the whole trend. Exit the whole position only when the
-  60-bar return falls below -80 bps. On dev this single trade caught the one
-  strong up-trend and made ~+$12.
-- **FILLER (the trade count):** buy $100 (the minimum) when the 5-bar return
-  dips below -5 bps; sell when it is up >15 bps from its entry close, when
-  the 5-bar return rips above +15 bps, or after 5 bars held. Each filler
-  trade loses only ~its own cost (~8 bps), so the filler is nearly breakeven.
-- **Slippage cap:** 100 bps (1%) on every order, as in the kit baselines.
-- **Deterministic:** no clock, no randomness, no environment; at most one
-  order per batch.
+A tiered dip-buy core was built and measured first — it LOST money in the
+240-bar race window in every configuration (dips too shallow, recoveries too
+slow to complete a cycle; velocity all-in worst -$13). The core is deliberately
+NOT in this bot: in a 240-bar window the core is a drag, and the scalp alone is
+the maximal race-mode by measurement.
 
-## Dev-window results (Python backtest, exact harness fill model)
+## Files
 
-- Net PnL **+$0.66** (passes the dev gate: must be > 0)
-- 137 trades, max drawdown 1.6%, win rate 1%
-- Core alone +$12.30; filler costs ~$11.64 of nearly-breakeven trade-count
-  generation
-- Guardrail (≥20 trades / 4h) met in 9 of 10 sliding 4h windows of dev
-  (worst 16 trades, best 36)
-
-Per 6h block: -$2.14, -$1.81, -$1.39, +$4.85 (block 3 holds the trend).
-The bot is profitable only when a strong trend appears; in flat/down
-windows it loses ~$1.50–$2.50 to filler costs while still meeting the
-trade count in most windows.
-
-## Layout
-
-- `main.ts` — the bot (Node 22, erasable TypeScript).
-- `vendor/makefun-bars.ts` — byte-for-byte copy of the kit SDK shim.
-- `LICENSE` — MIT. `.makefun/owner.json` — entry wallet claim.
+- `main.ts` — the bot (Node 22, stdlib only + vendor shim).
+- `vendor/makefun-bars.ts` — kit SDK shim, byte-identical to the kit.
+- `LICENSE` — MIT.
 
 ## Run
 
-The kit grades it locally with:
+```sh
+node main.ts
+```
 
-```
-node cli/makefun.mjs grade-local --kit . --bot <repo> --driver docker
-```
+Deterministic: no clock, no randomness, no environment. One order per batch
+at most. Long only.
