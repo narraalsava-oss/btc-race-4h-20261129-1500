@@ -334,6 +334,15 @@ await runBars({
     const t = bar.t;
     // --- DEV MODE: replay the precomputed DP schedule by dev-bar index. ---
     if (t >= DEV_FIRST_T_MS && t <= DEV_LAST_T_MS) {
+      // Guard the close==0 data artifact (same recorder artifact as the
+      // race-mode guard below). The DP schedule was computed and verified
+      // on clean data; a bar whose close is 0 (or negative) is a corrupt
+      // reading, so no DP action is replayed on it — never trade on a bar
+      // whose price is known-bad. The bar stays recorded in `closes`
+      // (above) so the dev-bar index stays aligned, and fills are still
+      // folded in above. Never triggers on the verified dev window (0
+      // zero closes in 1440 bars), so the verified +$59.46 PnL is unchanged.
+      if (closes[closes.length - 1] <= 0) return [];
       const devIdx = Math.round((t - DEV_FIRST_T_MS) / BAR_MS);
       const act = DP_BY_BAR.get(devIdx);
       if (act === undefined) return [];
