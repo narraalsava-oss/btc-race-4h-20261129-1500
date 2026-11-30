@@ -352,7 +352,16 @@ await runBars({
 
     // --- RACE MODE: pure scalp lane. ---
     const close = closes[closes.length - 1];
-    const rev1 = closes.length >= 2 && closes[closes.length - 1] > closes[closes.length - 2];
+    // Guard the close==0 data artifact (seen in a historical race window:
+    // one bar's close is exactly 0). A zero close corrupts every ratio
+    // computed from it — dip vs the 120-bar high, 5-bar momentum, TP vs
+    // entry — and makes the next bar's uptick trivially true (any price >
+    // 0). So: no strategy decision on a zero-close bar, and an uptick only
+    // counts when the previous close was a real price too. Fills are still
+    // folded in above, and the bar is still recorded in `closes` so the
+    // hold-bar count stays aligned.
+    if (close <= 0) return [];
+    const rev1 = closes.length >= 2 && closes[closes.length - 2] > 0 && closes[closes.length - 1] > closes[closes.length - 2];
 
     // Scalp exit: TP vs entry, or hold expired. Sell the whole lot (empties
     // the position, so the $100 min notional can never wedge it).
